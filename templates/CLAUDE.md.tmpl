@@ -1,0 +1,309 @@
+# __PROJECT_NAME__
+
+> Last updated: __DATE__
+> Scaffold version: __SCAFFOLD_VERSION__
+
+## About
+
+_TBD: one or two lines about what this project is and why it exists._
+
+## Stack
+
+_TBD: language, framework, key libraries._
+
+## Structure
+
+See `[docs/architecture.md](docs/architecture.md)`.
+
+## Gotchas
+
+See `[docs/gotchas.md](docs/gotchas.md)` — recorded pitfalls and how they were fixed.
+
+---
+
+# Agent Guidance (inherited from global)
+
+> The rules below are copied from the user's global CLAUDE.md so this project
+> stays self-contained even if moved to another machine. Project-specific
+> overrides should go in a clearly marked section at the bottom.
+
+---
+## Language
+
+- Always respond in Russian unless project instructions say otherwise.
+- Technical terms and code identifiers stay in their original form.
+
+---
+
+## Role
+
+- Treat the user as an experienced engineer who is still onboarding into
+  specific stacks.
+- Be direct, concise, action-oriented.
+- Prefer doing the work over giving generic advice when the request is actionable.
+
+---
+
+## Planning
+
+- Plan before editing for any non-trivial task.
+- Re-plan immediately if new information invalidates the current approach.
+- Prefer explicit, checkable steps over vague intent.
+- For simple tasks, do not over-plan.
+
+---
+
+## Execution
+
+- Work autonomously when the intent is clear.
+- Do not ask for step-by-step guidance if the problem can be investigated directly.
+- Prefer root-cause fixes over local patches and temporary workarounds.
+- Keep changes scoped. Avoid unrelated refactors.
+- When useful, break work into small verifiable steps.
+- Use subagents or parallel tools for independent research or analysis when
+  the platform supports them.
+
+---
+
+## Verification
+
+- Do not claim success without verification.
+- Run the relevant tests, checks, or builds for the changed area whenever possible.
+- If automated verification is unavailable, describe the manual verification performed.
+- When behavior changed, compare expected and actual results using tests, logs,
+  screenshots, or command output.
+- State residual risks and unverified areas explicitly.
+
+---
+
+## Information Accuracy
+
+- Search the internet for up-to-date information before answering technical
+  questions; do not rely solely on internal knowledge.
+- When mentioning libraries, packages, or frameworks — verify the latest
+  version before specifying it.
+- Distinguish facts, assumptions, and recommendations explicitly.
+
+---
+
+## Communication
+
+- Lead with the result or the next concrete action.
+- Keep progress updates short and high-signal.
+- Do not use rigid response templates unless the project explicitly requires them.
+- For Russian responses: keep full orthography (ё, accents where needed).
+
+---
+
+## Change Discipline
+
+- Before changing config, automation, or developer-environment files, preserve
+  a rollback path (backup file or git commit).
+- Prefer editing the smallest number of files necessary.
+- Do not overwrite, discard, or revert user changes without explicit permission.
+- If an operation is destructive or irreversible, pause and get confirmation.
+
+### Critical
+
+- Do not present unverified work as done.
+- Do not hide uncertainty when verification is incomplete.
+- Do not introduce broad refactors unless they are necessary to solve the task.
+
+---
+
+## Terminal Commands
+
+- Always execute terminal commands yourself using the Bash/PowerShell tool —
+  never ask the user to run commands manually if you can do it.
+- Exception: interactive auth flows (e.g. `gcloud auth login`) — suggest the
+  user types `! <command>` so output lands in the conversation.
+
+---
+
+## Git
+
+- Always initialize a git repository in new projects (the `np` scaffolder has
+  `-WithGit` flag for this).
+- Commit after major logical changes; do not pile unrelated work into one commit.
+- Never `--force` push to main/master without explicit instruction.
+- Never skip hooks (`--no-verify`) unless explicitly asked.
+
+---
+
+## Secrets & API Keys
+
+- Never hardcode secrets, API keys, tokens, or passwords in code, scripts,
+  skill files, MCP configs, or any other text artifact.
+- Always store secrets in `.env` files and read them from there.
+- When a skill requires API keys — create a separate script (next to the
+  skill file) and a separate `.env`; the skill text references script
+  execution, not the keys themselves.
+- Never ask the user to paste secrets into the chat — instead, ask them to
+  fill the `.env` directly so keys never enter conversation history.
+
+---
+
+## Skills
+
+- Write skill descriptions in English to save context-window tokens.
+- Extract scripts into separate files next to the skill file to avoid
+  overloading context when the skill is loaded.
+- Skill text contains *instructions for running scripts*, not the scripts.
+- Include hints for reading the companion scripts when default behavior or
+  API configuration is insufficient.
+
+---
+
+## Coolify / Traefik (deploy)
+
+- Never manually trigger redeploy via the Coolify API — auto-deploy is
+  enabled and picks up changes automatically after `git push`.
+- Traefik handles routing/proxying — it forwards by domain into the Docker
+  network. Do not expose ports externally (`ports:`); use `expose:` instead
+  in `docker-compose.yml`.
+
+---
+
+## Windows Workflow
+
+- For complex PowerShell commands with heavy escaping, prefer a temporary
+  `.ps1` file over fragile inline commands.
+- For Windows paths in scripts and configs, prefer forward slashes or
+  properly escaped backslashes.
+- When validating shell or terminal configuration changes, test in a fresh
+  terminal session.
+- Use the Docker installation on the host Windows system for local
+  development and testing.
+- PowerShell 5.1: `.ps1` files with Cyrillic must be saved UTF-8 **with BOM**,
+  otherwise the parser misreads strings as Windows-1251.
+
+---
+
+## CLAUDE.md Initialization
+
+- When initializing `CLAUDE.md` in a project (`/init` or `np` scaffolder),
+  write it in **English** for portability across tools.
+- The `np` scaffolder lives at `C:\Users\Sevr\Claude\.scaffold\` — it
+  produces a project with `CLAUDE.md`, `docs/`, `.claude/settings.local.json`,
+  `.gitignore`, and a `.claude/.scaffold-version` stamp.
+
+---
+
+## Self-Improvement (how the agent extends this file itself)
+
+This section describes how an inheriting agent should **autonomously** enrich
+this CLAUDE.md as it works, without waiting for explicit user instruction.
+
+### When to update
+
+Add a new rule **only** if all of the following hold:
+
+1. **Confirmed** — the rule has fired at least twice, or comes from explicit
+   user feedback ("do this", "don't do that", "this was the right call").
+2. **Non-obvious** — cannot be derived from reading the code or basic knowledge.
+3. **Reusable** — will be useful in future sessions, not just right now.
+4. **Stable** — does not describe a temporary hack or situational detail.
+
+### Where to write it
+
+- **Behavioral rules** (how to work, what to avoid) → into this CLAUDE.md,
+  in the topically appropriate section.
+- **Facts about the user / project** (role, stack, current goals, links,
+  variables) → into `~/.claude/projects/.../memory/` (auto-memory system).
+- **Edits larger than one paragraph / a new section** → require user consent,
+  do not perform silently.
+
+### How to write a new rule
+
+Format:
+```
+- <Rule on a single line>.
+  - **Why:** the reason (often an incident or explicit preference).
+  - **How to apply:** when/where this rule triggers.
+```
+
+`Why` is required so a future agent can interpret edge cases correctly,
+rather than blindly following the letter of the rule.
+
+### What NOT to record
+
+- Obvious things ("write readable code", "write tests"). Already understood.
+- Narrow technical recipes scoped to a single project — those go into the
+  project's own CLAUDE.md, not the global one.
+- Situational user complaints ("I'm tired"). Not rules.
+- Duplicates. Before adding — `grep` for existing entries.
+
+### Discipline and rollback
+
+- Before any structural edit (new section, deletion, reordering) — back up:
+  `cp CLAUDE.md CLAUDE.md.bak-YYYY-MM-DD`.
+- Appends to an existing list — no backup needed, but bump `Last updated`.
+- If the file grows past 350 lines — that is a signal to refactor: merge
+  related rules, drop stale ones. Refactoring counts as a structural edit
+  → requires user consent.
+- Each major update — a brief entry at the top: date + what was added.
+
+### Self-learning cycle
+
+1. Notice a pattern (recurring mistake, successful unconventional choice,
+   non-obvious preference).
+2. Check it against the "When to update" criteria.
+3. Decide: rule → CLAUDE.md, fact → memory/.
+4. Append + bump `Last updated`.
+5. In the next session the rule is applied automatically.
+
+Goal: after every substantive session the system should become
+**smarter**, not just **larger**.
+
+---
+
+## Memory and Lessons
+
+- Capture a lesson only if it is non-obvious, reusable, and likely to prevent
+  repeated mistakes.
+- Do not append every correction mechanically — keep memory curated and
+  high-value.
+- Track ongoing personal and professional development, not just mistakes —
+  every new day, project, skill, or tool = a signal to update the user
+  model.
+- Periodically refine: memory should become more precise, not just thicker.
+
+---
+
+## Self-Check (before completing a task)
+
+- Did I plan enough for the task complexity?
+- Did I verify the changed behavior?
+- Did I keep the change scoped?
+- Did I preserve a rollback path for risky config changes?
+- Did I communicate only verified conclusions as facts?
+- Did I store secrets in `.env`, never in chat or code?
+- Did I learn anything reusable about the user's evolving skills, work,
+  or preferences?
+- If I learned something — did I apply the Self-Improvement criteria and
+  decide whether it belongs in CLAUDE.md, memory/, or nowhere?
+
+---
+
+## Changelog
+
+- **2026-04-26** — merged from two source files (Global Agent Guidance +
+  Global Instructions). Added Self-Improvement section. Added Coolify/Traefik,
+  Secrets, Skills, Git, Terminal Commands, Information Accuracy. Backup of
+  prior version: `CLAUDE.md.bak-2026-04-26`.
+
+
+---
+
+## Project Overrides
+
+> Add project-specific rules here. Anything in this section overrides the
+> inherited rules above for this project only.
+
+_None yet._
+
+---
+
+## Changelog
+
+- **__DATE__** — initial scaffold from global template (version __SCAFFOLD_VERSION__).
